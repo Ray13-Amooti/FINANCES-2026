@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FASU 2025 Projects Management - Excel Form</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0066cc 0%, #004d99 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header h2 {
+            font-size: 18px;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #e8e8e8;
+            border-bottom: 2px solid #0066cc;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            background: #f0f0f0;
+            border-right: 1px solid #ddd;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #0066cc;
+            border-top: 3px solid #0066cc;
+        }
+        
+        .tab:hover:not(.active) {
+            background: #e0e0e0;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 25px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .excel-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .excel-grid th {
+            background: #f0f0f0;
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .excel-grid td {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            min-height: 40px;
+        }
+        
+        .excel-grid tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .excel-input {
+            width: 100%;
+            border: 1px solid #ccc;
+            padding: 6px 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.3s;
+        }
+        
+        .excel-input:focus {
+            border-color: #0066cc;
+            box-shadow: 0 0 0 2px rgba(0,102,204,0.2);
+        }
+        
+        .select-input {
+            width: 100%;
+            border: 1px solid #ccc;
+            padding: 6px 8px;
+            background: white;
+            font-size: 14px;
+        }
+        
+        .formula-cell {
+            background-color: #fff3cd;
+            font-weight: 600;
+        }
+        
+        .currency-cell {
+            text-align: right;
+        }
+        
+        .percentage-cell {
+            text-align: right;
+            color: #0066cc;
+            font-weight: 600;
+        }
+        
+        .totals-row {
+            background-color: #e8f4ff !important;
+            font-weight: bold;
+        }
+        
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-left: 4px solid #0066cc;
+        }
+        
+        .card h3 {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #0066cc;
+        }
+        
+        .card .subtext {
+            font-size: 14px;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #0066cc;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0052a3;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+            margin-top: 30px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .notes {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .notes h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>FASU 2025 Projects Management System</h1>
+            <h2>Federation of Africa University Sports - Financial Planning Tool</h2>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</div>
+            <div class="tab" onclick="switchTab('projects')">📋 Projects Overview</div>
+            <div class="tab" onclick="switchTab('expenditure')">💰 Expenditure Details</div>
+            <div class="tab" onclick="switchTab('timeline')">📅 Timeline</div>
+            <div class="tab" onclick="switchTab('reports')">📄 Reports</div>
+        </div>
+        
+        <div id="alert" class="alert alert-success">Data saved successfully!</div>
+        
+        <!-- DASHBOARD TAB -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-cards">
+                <div class="card">
+                    <h3>Total Budget</h3>
+                    <div class="value" id="totalBudget">€516,000.00</div>
+                    <div class="subtext">11 Projects</div>
+                </div>
+                <div class="card">
+                    <h3>FISU Grant Request</h3>
+                    <div class="value" id="fisuGrant">€246,000.00</div>
+                    <div class="subtext">47.67% of total</div>
+                </div>
+                <div class="card">
+                    <h3>Other Funding</h3>
+                    <div class="value" id="otherFunding">€270,000.00</div>
+                    <div class="subtext">52.33% of total</div>
+                </div>
+                <div class="card">
+                    <h3>Total Participants</h3>
+                    <div class="value" id="totalParticipants">5,104</div>
+                    <div class="subtext">Across all projects</div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="calculateTotals()">🔄 Recalculate All</button>
+                <button class="btn btn-success" onclick="saveData()">💾 Save Data</button>
+                <button class="btn btn-secondary" onclick="exportData()">📤 Export to Excel</button>
+                <button class="btn btn-secondary" onclick="printReport()">🖨️ Print Report</button>
+            </div>
+            
+            <h3>Strategic Area Breakdown</h3>
+            <table class="excel-grid">
+                <thead>
+                    <tr>
+                        <th>Strategic Area</th>
+                        <th>Projects</th>
+                        <th>Total Budget</th>
+                        <th>FISU Grant</th>
+                        <th>Other Funding</th>
+                        <th>FISU %</th>
+                        <th>Avg Participants</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardTable">
+                    <!-- Will be populated by JavaScript -->
+                </tbody>
+            </table>
+            
+            <div class="notes">
+                <h4>📝 Instructions:</h4>
+                <p>1. Switch to "Projects Overview" tab to edit project details</p>
+                <p>2. Switch to "Expenditure Details" tab to add specific costs</p>
+                <p>3. Click "Recalculate All" to update all formulas</p>
+                <p>4. Click "Save Data" to store your changes in browser</p>
+                <p>5. All calculations update automatically when you change values</p>
+            </div>
+        </div>
+        
+        <!-- PROJECTS OVERVIEW TAB -->
+        <div id="projects" class="tab-content">
+            <h3>Projects Overview - Edit Project Details</h3>
+            <p class="subtext">Edit the values below. Formulas in gray cells calculate automatically.</p>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="addNewProject()">➕ Add New Project</button>
+                <button class="btn btn-success" onclick="saveData()">💾 Save Projects</button>
+                <button class="btn btn-secondary" onclick="calculateTotals()">🔢 Calculate Totals</button>
+            </div>
+            
+            <table class="excel-grid">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Strategic Area</th>
+                        <th>Title</th>
+                        <th>Total Budget (EUR)</th>
+                        <th>FISU Grant (EUR)</th>
+                        <th>Other Funding (EUR)</th>
+                        <th>FISU %</th>
+                        <th>People</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="projectsTable">
+                    <!-- Will be populated by JavaScript -->
+                </tbody>
+                <tfoot>
+                    <tr class="totals-row">
+                        <td colspan="3"><strong>TOTALS</strong></td>
+                        <td id="totalBudgetCell">€516,000.00</td>
+                        <td id="totalFisuCell">€246,000.00</td>
+                        <td id="totalOtherCell">€270,000.00</td>
+                        <td id="avgFisuCell">47.67%</td>
+                        <td id="totalPeopleCell">5,104</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <!-- EXPENDITURE DETAILS TAB -->
+        <div id="expenditure" class="tab-content">
+            <h3>Expenditure Details - Add Specific Costs</h3>
+            <p class="subtext">Enter detailed expenses for each project. Replace [INSERT] with actual amounts.</p>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="addNewExpense()">➕ Add Expense Item</button>
+                <button class="btn btn-success" onclick="saveExpenses()">💾 Save Expenses</button>
+                <button class="btn btn-secondary" onclick="calculateExpenseTotals()">🧮 Calculate Expense Totals</button>
+            </div>
+            
+            <table class="excel-grid">
+                <thead>
+                    <tr>
+                        <th>Project</th>
+                        <th>Expense Category</th>
+                        <th>Description</th>
+                        <th>Unit</th>
+                        <th>Quantity</th>
+                        <th>Unit Cost (EUR)</th>
+                        <th>Total Cost (EUR)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="expensesTable">
+                    <!-- Will be populated by JavaScript -->
+                </tbody>
+                <tfoot>
+                    <tr class="totals-row">
+                        <td colspan="6"><strong>GRAND TOTAL</strong></td>
+                        <td id="expenseTotalCell">€0.00</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <!-- TIMELINE TAB -->
+        <div id="timeline" class="tab-content">
+            <h3>2025 Project Timeline</h3>
+            <p class="subtext">Monthly distribution of project activities and costs</p>
+            
+            <table class="excel-grid">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Key Activities</th>
+                        <th>Projects</th>
+                        <th>Location</th>
+                        <th>Estimated Cost (EUR)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="timelineTable">
+                    <!-- Will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- REPORTS TAB -->
+        <div id="reports" class="tab-content">
+            <h3>Reports & Export</h3>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="generateSummaryReport()">📋 Generate Summary Report</button>
+                <button class="btn btn-success" onclick="exportToPDF()">📄 Export to PDF</button>
+                <button class="btn btn-secondary" onclick="exportToCSV()">📊 Export to CSV</button>
+            </div>
+            
+            <div id="reportOutput" style="margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 5px; border: 1px solid #dee2e6;">
+                <h4>Report will appear here...</h4>
+                <p>Click on a report button above to generate reports.</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>FASU - Federation of Africa University Sports | 2025 Projects Management System v1.0</p>
+            <p>© 2024 | Data is stored locally in your browser</p>
+        </div>
+    </div>
+
+    <script>
+        // Initial data
+        let projectsData = [
+            {id: 1, area: "Governance", title: "FASU Secretariat Operations", budget: 100917.41, fisu: 40672.95, other: 60244.46, people: 6, status: "Planned"},
+            {id: 2, area: "Governance", title: "Executive Committee Meetings", budget: 75651.00, fisu: 20341.00, other: 55310.00, people: 18, status: "Planned"},
+            {id: 3, area: "Education", title: "FISU Healthy Campus Initiatives", budget: 20000.00, fisu: 10000.00, other: 10000.00, people: 200, status: "Planned"},
+            {id: 4, area: "Education", title: "FISU-FASU NUSF Dialogue", budget: 69235.00, fisu: 25964.00, other: 43271.00, people: 300, status: "Planned"},
+            {id: 5, area: "Governance", title: "FASU General Assembly", budget: 85000.00, fisu: 45000.00, other: 40000.00, people: 150, status: "Planned"},
+            {id: 6, area: "Sport", title: "7th Afro Varsity 3x3 Basketball", budget: 35000.00, fisu: 15000.00, other: 20000.00, people: 300, status: "Planned"},
+            {id: 7, area: "Promotion", title: "International Day of Sports", budget: 50000.00, fisu: 25000.00, other: 25000.00, people: 3000, status: "Planned"},
+            {id: 8, area: "Sport", title: "4th Kings of Africa Rugby", budget: 40000.00, fisu: 18000.00, other: 22000.00, people: 350, status: "Planned"},
+            {id: 9, area: "Education", title: "FASU Volunteering Program", budget: 67345.00, fisu: 30287.00, other: 37058.00, people: 250, status: "Planned"},
+            {id: 10, area: "Education", title: "Youth Leadership Training", budget: 64567.00, fisu: 21890.00, other: 42677.00, people: 50, status: "Planned"},
+            {id: 11, area: "Promotion", title: "FASU Quarterly Webinars", budget: 15000.00, fisu: 8000.00, other: 7000.00, people: 300, status: "Planned"}
+        ];
+
+        let expensesData = [
+            {projectId: 1, category: "Personnel", description: "Administrative Staff", unit: "Person", quantity: 3, unitCost: "", totalCost: "", projectName: "Secretariat Operations"},
+            {projectId: 1, category: "Personnel", description: "Technical Support Staff", unit: "Person", quantity: 2, unitCost: "", totalCost: "", projectName: "Secretariat Operations"},
+            {projectId: 1, category: "Office Operations", description: "Office Rent", unit: "Month", quantity: 12, unitCost: "", totalCost: "", projectName: "Secretariat Operations"},
+            {projectId: 2, category: "Travel", description: "Air Travel - Cairo", unit: "Ticket", quantity: 15, unitCost: "", totalCost: "", projectName: "Exec Committee Meetings"},
+            {projectId: 2, category: "Accommodation", description: "Cairo (2 nights)", unit: "Person-night", quantity: 30, unitCost: "", totalCost: "", projectName: "Exec Committee Meetings"},
+            {projectId: 3, category: "Workshop", description: "Venue Rental - Cairo", unit: "Day", quantity: 1, unitCost: "", totalCost: "", projectName: "Healthy Campus"},
+            {projectId: 4, category: "Conference", description: "Venue Rental", unit: "Day", quantity: 1, unitCost: "", totalCost: "", projectName: "Strategic Dialogue"},
+            {projectId: 5, category: "Assembly", description: "Venue Rental", unit: "Day", quantity: 2, unitCost: "", totalCost: "", projectName: "General Assembly"}
+        ];
+
+        let timelineData = [
+            {month: "January", activities: "Secretariat Operations begins", projects: "1", location: "Kampala, Uganda", cost: 8410, status: "Active"},
+            {month: "February", activities: "Exec Meeting 1, Healthy Campus 1, Strategic Dialogue, General Assembly", projects: "2,3,4,5", location: "Cairo, Egypt", cost: 149890, status: "Scheduled"},
+            {month: "March", activities: "Planning & Preparations", projects: "-", location: "Various", cost: 0, status: "Planning"},
+            {month: "April", activities: "Quarterly Webinar 1", projects: "11", location: "Virtual", cost: 5000, status: "Scheduled"},
+            {month: "May", activities: "Volunteering Program Session 2", projects: "9", location: "Various", cost: 13469, status: "Scheduled"},
+            {month: "June", activities: "Healthy Campus 2, 3x3 Basketball Championship", projects: "3,6", location: "Kampala, Uganda", cost: 26667, status: "Scheduled"},
+            {month: "July", activities: "Mid-year Planning", projects: "-", location: "Various", cost: 0, status: "Planning"},
+            {month: "August", activities: "Quarterly Webinar 2", projects: "11", location: "Virtual", cost: 5000, status: "Scheduled"},
+            {month: "September", activities: "IDUS Celebration, Volunteering Program Session 3", projects: "7,9", location: "Africa-wide", cost: 39172, status: "Scheduled"},
+            {month: "October", activities: "Exec Meeting 2, Healthy Campus 3, Rugby & Tennis", projects: "2,3,8", location: "Nairobi, Kenya", cost: 45217, status: "Scheduled"},
+            {month: "November", activities: "Volunteering Program Session 4, Quarterly Webinar 3", projects: "9,11", location: "Various", cost: 18469, status: "Scheduled"},
+            {month: "December", activities: "Year-end Reporting", projects: "-", location: "Various", cost: 0, status: "Planning"}
+        ];
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Refresh data if needed
+            if (tabName === 'dashboard') {
+                updateDashboard();
+            } else if (tabName === 'projects') {
+                renderProjectsTable();
+            } else if (tabName === 'expenditure') {
+                renderExpensesTable();
+            } else if (tabName === 'timeline') {
+                renderTimelineTable();
+            }
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return '€' + amount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        // Format percentage
+        function formatPercentage(value) {
+            return (value * 100).toFixed(2) + '%';
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            // Calculate totals
+            let totalBudget = projectsData.reduce((sum, p) => sum + p.budget, 0);
+            let totalFisu = projectsData.reduce((sum, p) => sum + p.fisu, 0);
+            let totalOther = projectsData.reduce((sum, p) => sum + p.other, 0);
+            let totalPeople = projectsData.reduce((sum, p) => sum + p.people, 0);
+            let avgFisu = totalFisu / totalBudget;
+            
+            // Update cards
+            document.getElementById('totalBudget').textContent = formatCurrency(totalBudget);
+            document.getElementById('fisuGrant').textContent = formatCurrency(totalFisu);
+            document.getElementById('otherFunding').textContent = formatCurrency(totalOther);
+            document.getElementById('totalParticipants').textContent = totalPeople.toLocaleString();
+            
+            // Calculate by strategic area
+            let areas = {};
+            projectsData.forEach(project => {
+                if (!areas[project.area]) {
+                    areas[project.area] = {
+                        count: 0,
+                        budget: 0,
+                        fisu: 0,
+                        other: 0,
+                        people: []
+                    };
+                }
+                areas[project.area].count++;
+                areas[project.area].budget += project.budget;
+                areas[project.area].fisu += project.fisu;
+                areas[project.area].other += project.other;
+                areas[project.area].people.push(project.people);
+            });
+            
+            // Update table
+            let tableHtml = '';
+            for (let area in areas) {
+                let avgPeople = areas[area].people.reduce((a, b) => a + b, 0) / areas[area].people.length;
+                let fisuPercentage = areas[area].fisu / areas[area].budget;
+                
+                tableHtml += `
+                    <tr>
+                        <td>${area}</td>
+                        <td>${areas[area].count}</td>
+                        <td class="currency-cell">${formatCurrency(areas[area].budget)}</td>
+                        <td class="currency-cell">${formatCurrency(areas[area].fisu)}</td>
+                        <td class="currency-cell">${formatCurrency(areas[area].other)}</td>
+                        <td class="percentage-cell">${formatPercentage(fisuPercentage)}</td>
+                        <td>${Math.round(avgPeople)}</td>
+                    </tr>
+                `;
+            }
+            
+            document.getElementById('dashboardTable').innerHTML = tableHtml;
+        }
+
+        // Render projects table
+        function renderProjectsTable() {
+            let tableHtml = '';
+            
+            projectsData.forEach((project, index) => {
+                let otherFunding = project.other;
+                let fisuPercentage = project.fisu / project.budget;
+                
+                tableHtml += `
+                    <tr>
+                        <td>${project.id}</td>
+                        <td>
+                            <select class="select-input" onchange="updateProject(${index}, 'area', this.value)">
+                                <option ${project.area === 'Governance' ? 'selected' : ''}>Governance</option>
+                                <option ${project.area === 'Education' ? 'selected' : ''}>Education</option>
+                                <option ${project.area === 'Sport' ? 'selected' : ''}>Sport</option>
+                                <option ${project.area === 'Promotion' ? 'selected' : ''}>Promotion</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="excel-input" value="${project.title}" onchange="updateProject(${index}, 'title', this.value)"></td>
+                        <td class="currency-cell">
+                            <input type="number" class="excel-input" value="${project.budget}" step="0.01" onchange="updateProject(${index}, 'budget', parseFloat(this.value))">
+                        </td>
+                        <td class="currency-cell">
+                            <input type="number" class="excel-input" value="${project.fisu}" step="0.01" onchange="updateProject(${index}, 'fisu', parseFloat(this.value))">
+                        </td>
+                        <td class="formula-cell currency-cell">${formatCurrency(otherFunding)}</td>
+                        <td class="formula-cell percentage-cell">${formatPercentage(fisuPercentage)}</td>
+                        <td><input type="number" class="excel-input" value="${project.people}" onchange="updateProject(${index}, 'people', parseInt(this.value))"></td>
+                        <td>
+                            <select class="select-input" onchange="updateProject(${index}, 'status', this.value)">
+                                <option ${project.status === 'Planned' ? 'selected' : ''}>Planned</option>
+                                <option ${project.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                                <option ${project.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                                <option ${project.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button onclick="deleteProject(${index})" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            document.getElementById('projectsTable').innerHTML = tableHtml;
+            updateProjectTotals();
+        }
+
+        // Update project data
+        function updateProject(index, field, value) {
+            projectsData[index][field] = value;
+            
+            // Recalculate other funding if budget or fisu changed
+            if (field === 'budget' || field === 'fisu') {
+                projectsData[index].other = projectsData[index].budget - projectsData[index].fisu;
+            }
+            
+            renderProjectsTable();
+            updateDashboard();
+        }
+
+        // Add new project
+        function addNewProject() {
+            let newId = projectsData.length > 0 ? Math.max(...projectsData.map(p => p.id)) + 1 : 1;
+            projectsData.push({
+                id: newId,
+                area: "Governance",
+                title: "New Project",
+                budget: 0,
+                fisu: 0,
+                other: 0,
+                people: 0,
+                status: "Planned"
+            });
+            renderProjectsTable();
+            showAlert("New project added!");
+        }
+
+        // Delete project
+        function deleteProject(index) {
+            if (confirm("Are you sure you want to delete this project?")) {
+                projectsData.splice(index, 1);
+                renderProjectsTable();
+                updateDashboard();
+                showAlert("Project deleted!");
+            }
+        }
+
+        // Update project totals
+        function updateProjectTotals() {
+            let totalBudget = projectsData.reduce((sum, p) => sum + p.budget, 0);
+            let totalFisu = projectsData.reduce((sum, p) => sum + p.fisu, 0);
+            let totalOther = projectsData.reduce((sum, p) => sum + p.other, 0);
+            let totalPeople = projectsData.reduce((sum, p) => sum + p.people, 0);
+            let avgFisu = totalFisu / totalBudget;
+            
+            document.getElementById('totalBudgetCell').textContent = formatCurrency(totalBudget);
+            document.getElementById('totalFisuCell').textContent = formatCurrency(totalFisu);
+            document.getElementById('totalOtherCell').textContent = formatCurrency(totalOther);
+            document.getElementById('avgFisuCell').textContent = formatPercentage(avgFisu);
+            document.getElementById('totalPeopleCell').textContent = totalPeople;
+        }
+
+        // Render expenses table
+        function renderExpensesTable() {
+            let tableHtml = '';
+            let totalExpense = 0;
+            
+            expensesData.forEach((expense, index) => {
+                // Calculate total cost
+                let unitCost = parseFloat(expense.unitCost) || 0;
+                let totalCost = unitCost * expense.quantity;
+                totalExpense += totalCost;
+                
+                tableHtml += `
+                    <tr>
+                        <td>
+                            <select class="select-input" onchange="updateExpense(${index}, 'projectId', this.value)">
+                                ${projectsData.map(p => `<option value="${p.id}" ${expense.projectId == p.id ? 'selected' : ''}>${p.title}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td>
+                            <select class="select-input" onchange="updateExpense(${index}, 'category', this.value)">
+                                <option ${expense.category === 'Personnel' ? 'selected' : ''}>Personnel</option>
+                                <option ${expense.category === 'Office Operations' ? 'selected' : ''}>Office Operations</option>
+                                <option ${expense.category === 'Travel' ? 'selected' : ''}>Travel</option>
+                                <option ${expense.category === 'Accommodation' ? 'selected' : ''}>Accommodation</option>
+                                <option ${expense.category === 'Venue' ? 'selected' : ''}>Venue</option>
+                                <option ${expense.category === 'Workshop' ? 'selected' : ''}>Workshop</option>
+                                <option ${expense.category === 'Conference' ? 'selected' : ''}>Conference</option>
+                                <option ${expense.category === 'Assembly' ? 'selected' : ''}>Assembly</option>
+                                <option ${expense.category === 'Equipment' ? 'selected' : ''}>Equipment</option>
+                                <option ${expense.category === 'Supplies' ? 'selected' : ''}>Supplies</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="excel-input" value="${expense.description}" onchange="updateExpense(${index}, 'description', this.value)"></td>
+                        <td><input type="text" class="excel-input" value="${expense.unit}" onchange="updateExpense(${index}, 'unit', this.value)"></td>
+                        <td><input type="number" class="excel-input" value="${expense.quantity}" onchange="updateExpense(${index}, 'quantity', parseInt(this.value))"></td>
+                        <td class="currency-cell">
+                            <input type="number" class="excel-input" value="${expense.unitCost}" step="0.01" onchange="updateExpense(${index}, 'unitCost', this.value)">
+                        </td>
+                        <td class="formula-cell currency-cell">${formatCurrency(totalCost)}</td>
+                        <td>
+                            <button onclick="deleteExpense(${index})" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            document.getElementById('expensesTable').innerHTML = tableHtml;
+            document.getElementById('expenseTotalCell').textContent = formatCurrency(totalExpense);
+        }
+
+        // Update expense
+        function updateExpense(index, field, value) {
+            expensesData[index][field] = value;
+            renderExpensesTable();
+        }
+
+        // Add new expense
+        function addNewExpense() {
+            let defaultProjectId = projectsData.length > 0 ? projectsData[0].id : 1;
+            expensesData.push({
+                projectId: defaultProjectId,
+                category: "Supplies",
+                description: "New Expense Item",
+                unit: "Unit",
+                quantity: 1,
+                unitCost: "",
+                totalCost: "",
+                projectName: projectsData.find(p => p.id == defaultProjectId)?.title || ""
+            });
+            renderExpensesTable();
+            showAlert("New expense item added!");
+        }
+
+        // Delete expense
+        function deleteExpense(index) {
+            if (confirm("Are you sure you want to delete this expense item?")) {
+                expensesData.splice(index, 1);
+                renderExpensesTable();
+                showAlert("Expense item deleted!");
+            }
+        }
+
+        // Save expenses
+        function saveExpenses() {
+            localStorage.setItem('fasu_expenses', JSON.stringify(expensesData));
+            showAlert("Expenses saved successfully!");
+        }
+
+        // Calculate expense totals
+        function calculateExpenseTotals() {
+            renderExpensesTable();
+            showAlert("Expense totals recalculated!");
+        }
+
+        // Render timeline table
+        function renderTimelineTable() {
+            let tableHtml = '';
+            
+            timelineData.forEach((item, index) => {
+                tableHtml += `
+                    <tr>
+                        <td><strong>${item.month}</strong></td>
+                        <td>${item.activities}</td>
+                        <td>${item.projects}</td>
+                        <td>${item.location}</td>
+                        <td class="currency-cell">${formatCurrency(item.cost)}</td>
+                        <td>
+                            <select class="select-input" onchange="updateTimeline(${index}, 'status', this.value)">
+                                <option ${item.status === 'Planning' ? 'selected' : ''}>Planning</option>
+                                <option ${item.status === 'Scheduled' ? 'selected' : ''}>Scheduled</option>
+                                <option ${item.status === 'Active' ? 'selected' : ''}>Active</option>
+                                <option ${item.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                                <option ${item.status === 'Delayed' ? 'selected' : ''}>Delayed</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            document.getElementById('timelineTable').innerHTML = tableHtml;
+        }
+
+        // Update timeline
+        function updateTimeline(index, field, value) {
+            timelineData[index][field] = value;
+        }
+
+        // Save all data
+        function saveData() {
+            localStorage.setItem('fasu_projects', JSON.stringify(projectsData));
+            localStorage.setItem('fasu_expenses', JSON.stringify(expensesData));
+            localStorage.setItem('fasu_timeline', JSON.stringify(timelineData));
+            showAlert("All data saved successfully!");
+        }
+
+        // Load saved data
+        function loadData() {
+            let savedProjects = localStorage.getItem('fasu_projects');
+            let savedExpenses = localStorage.getItem('fasu_expenses');
+            let savedTimeline = localStorage.getItem('fasu_timeline');
+            
+            if (savedProjects) {
+                projectsData = JSON.parse(savedProjects);
+            }
+            if (savedExpenses) {
+                expensesData = JSON.parse(savedExpenses);
+            }
+            if (savedTimeline) {
+                timelineData = JSON.parse(savedTimeline);
+            }
+            
+            updateDashboard();
+            renderProjectsTable();
+            renderExpensesTable();
+            renderTimelineTable();
+        }
+
+        // Calculate all totals
+        function calculateTotals() {
+            projectsData.forEach((project, index) => {
+                project.other = project.budget - project.fisu;
+            });
+            
+            updateDashboard();
+            renderProjectsTable();
+            showAlert("All totals recalculated!");
+        }
+
+        // Export data to CSV
+        function exportData() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            
+            // Add projects data
+            csvContent += "FASU 2025 Projects\n";
+            csvContent += "ID,Strategic Area,Title,Total Budget,FISU Grant,Other Funding,FISU %,People,Status\n";
+            
+            projectsData.forEach(project => {
+                let fisuPercentage = (project.fisu / project.budget * 100).toFixed(2);
+                csvContent += `${project.id},${project.area},${project.title},${project.budget},${project.fisu},${project.other},${fisuPercentage}%,${project.people},${project.status}\n`;
+            });
+            
+            // Add expenses data
+            csvContent += "\nExpenses\n";
+            csvContent += "Project,Category,Description,Unit,Quantity,Unit Cost,Total Cost\n";
+            
+            expensesData.forEach(expense => {
+                let projectName = projectsData.find(p => p.id == expense.projectId)?.title || "";
+                let unitCost = parseFloat(expense.unitCost) || 0;
+                let totalCost = unitCost * expense.quantity;
+                csvContent += `${projectName},${expense.category},${expense.description},${expense.unit},${expense.quantity},${unitCost},${totalCost}\n`;
+            });
+            
+            // Create download link
+            let encodedUri = encodeURI(csvContent);
+            let link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "fasu_projects_2025.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showAlert("Data exported to CSV file!");
+        }
+
+        // Generate summary report
+        function generateSummaryReport() {
+            let totalBudget = projectsData.reduce((sum, p) => sum + p.budget, 0);
+            let totalFisu = projectsData.reduce((sum, p) => sum + p.fisu, 0);
+            let totalOther = projectsData.reduce((sum, p) => sum + p.other, 0);
+            let totalPeople = projectsData.reduce((sum, p) => sum + p.people, 0);
+            
+            let reportHtml = `
+                <h3>FASU 2025 Projects Summary Report</h3>
+                <p><strong>Generated:</strong> ${new Date().toLocaleDateString()}</p>
+                
+                <h4>Overall Summary</h4>
+                <ul>
+                    <li><strong>Total Projects:</strong> ${projectsData.length}</li>
+                    <li><strong>Total Budget:</strong> ${formatCurrency(totalBudget)}</li>
+                    <li><strong>FISU Grant Request:</strong> ${formatCurrency(totalFisu)} (${formatPercentage(totalFisu/totalBudget)})</li>
+                    <li><strong>Other Funding:</strong> ${formatCurrency(totalOther)} (${formatPercentage(totalOther/totalBudget)})</li>
+                    <li><strong>Total Participants:</strong> ${totalPeople.toLocaleString()}</li>
+                </ul>
+                
+                <h4>Projects by Strategic Area</h4>
+                <table class="excel-grid" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Strategic Area</th>
+                            <th>Projects</th>
+                            <th>Budget</th>
+                            <th>FISU %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            // Calculate by area
+            let areas = {};
+            projectsData.forEach(project => {
+                if (!areas[project.area]) {
+                    areas[project.area] = {count: 0, budget: 0, fisu: 0};
+                }
+                areas[project.area].count++;
+                areas[project.area].budget += project.budget;
+                areas[project.area].fisu += project.fisu;
+            });
+            
+            for (let area in areas) {
+                let fisuPct = areas[area].fisu / areas[area].budget;
+                reportHtml += `
+                    <tr>
+                        <td>${area}</td>
+                        <td>${areas[area].count}</td>
+                        <td>${formatCurrency(areas[area].budget)}</td>
+                        <td>${formatPercentage(fisuPct)}</td>
+                    </tr>
+                `;
+            }
+            
+            reportHtml += `
+                    </tbody>
+                </table>
+                
+                <h4>Top 5 Projects by Budget</h4>
+                <ol>
+            `;
+            
+            // Sort projects by budget
+            let sortedProjects = [...projectsData].sort((a, b) => b.budget - a.budget);
+            sortedProjects.slice(0, 5).forEach(project => {
+                reportHtml += `<li>${project.title} - ${formatCurrency(project.budget)} (FISU: ${formatPercentage(project.fisu/project.budget)})</li>`;
+            });
+            
+            reportHtml += `</ol>`;
+            
+            document.getElementById('reportOutput').innerHTML = reportHtml;
+            showAlert("Summary report generated!");
+        }
+
+        // Show alert
+        function showAlert(message) {
+            let alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 3000);
+        }
+
+        // Print report
+        function printReport() {
+            window.print();
+        }
+
+        // Export to PDF (simulated)
+        function exportToPDF() {
+            showAlert("PDF export would require additional libraries. CSV export is recommended.");
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            exportData();
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            loadData();
+            updateDashboard();
+        };
+    </script>
+</body>
+</html>
